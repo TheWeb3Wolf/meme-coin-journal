@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meme Coin Trading Journal</title>
+<meta name="description" content="Document meme coin trades: entry, exit, narrative, emotions, voice notes and rule adherence. Your data stays on your device.">
+<meta name="theme-color" id="theme-color" content="#f2f2f7">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Apply saved/system theme before first paint, no flash. */
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem("meme-journal-theme"); }catch(e){}
+  if(t!=="dark"&&t!=="light")
+    t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  document.documentElement.dataset.theme=t;
+  var m=document.getElementById("theme-color");
+  if(m) m.setAttribute("content", t==="dark" ? "#000000" : "#f2f2f7");
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meme Journal">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+/* Design system. Apple restraint: neutral grouped ground, one cyan accent,
+   hairlines, whitespace hierarchy. Light + dark iOS palettes. */
+:root{
+  color-scheme:light;
+  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#e9e9ee;
+  --ink:#1c1c1e; --muted:#6e6e73; --faint:#aeaeb2;
+  --line:#e3e3e8; --line-strong:#c7c7cc;
+  --accent:#0a7ea4; --accent-hover:#086a8a; --accent-ink:#ffffff; --accent-tint:#e8f4f8;
+  --pos:#248a4c; --neg:#d13a2c; --amber:#b25e09;
+  --tab-bg:rgba(249,249,251,.85);
+  --chip-on-bg:#1c1c1e; --chip-on-ink:#ffffff;
+  --toast-bg:#1c1c1e; --toast-ink:#ffffff;
+  --seg-track:linear-gradient(180deg,#e3e3e9,#ececf1);
+  --seg-thumb:linear-gradient(180deg,#ffffff 0%,#fbfbfd 55%,#f2f2f7 100%);
+  --seg-thumb-shadow:0 2px 7px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.10),
+    inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.045),
+    inset 0 0 0 .5px rgba(0,0,0,.045);
+  --seg-track-shadow:inset 0 1px 3px rgba(0,0,0,.07),inset 0 -1px 0 rgba(255,255,255,.65),
+    inset 0 0 0 .5px rgba(0,0,0,.035);
+  --fab-bg:#000000; --fab-ink:#ffffff; --fab-border:#000000; --fab-hover:#1c1c1e;
+  --fab-shadow:0 6px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+  --radius:10px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e;
+  --ink:#ffffff; --muted:#98989f; --faint:#636366;
+  --line:rgba(255,255,255,.12); --line-strong:rgba(255,255,255,.24);
+  --accent:#2aa8cc; --accent-hover:#3cb8da; --accent-ink:#ffffff; --accent-tint:rgba(42,168,204,.16);
+  --pos:#32d583; --neg:#ff6961; --amber:#ffb340;
+  --tab-bg:rgba(22,22,24,.85);
+  --chip-on-bg:#ffffff; --chip-on-ink:#1c1c1e;
+  --toast-bg:#f2f2f7; --toast-ink:#1c1c1e;
+  --seg-track:linear-gradient(180deg,#3a3a3c,#2c2c2e);
+  --seg-thumb:linear-gradient(180deg,#2e2e30 0%,#1c1c1e 58%,#141416 100%);
+  --seg-thumb-shadow:0 2px 8px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.4),
+    inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.55),
+    inset 0 0 0 .5px rgba(255,255,255,.07);
+  --seg-track-shadow:inset 0 1px 3px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.06),
+    inset 0 0 0 .5px rgba(255,255,255,.05);
+  --fab-bg:#ffffff; --fab-ink:#000000; --fab-border:#ffffff; --fab-hover:#e9e9ee;
+  --fab-shadow:0 6px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+html,body{max-width:100%;overscroll-behavior-x:none}
+body{margin:0;padding-top:var(--safe-t);background:var(--bg);color:var(--ink);
+  overflow-x:hidden;overflow-x:clip;width:100%;position:relative;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:680px;margin:0 auto;padding:0 20px calc(112px + var(--safe-b))}
+
+/* Header */
+header.app{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+  padding:36px 0 18px}
+.header-main{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.brand-mark{flex:0 0 auto;width:46px;height:46px;border-radius:11px;object-fit:cover;
+  border:1px solid var(--line);background:#f7f7f7;margin-top:2px}
+:root[data-theme="dark"] .brand-mark{filter:invert(1);border-color:var(--line-strong)}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+header.app h1{font-size:2.05rem;line-height:1.12;margin:0;font-weight:650;letter-spacing:-.022em}
+header.app p{margin:9px 0 0;line-height:1.55;color:var(--muted);font-size:.9rem;max-width:42ch}
+/* Price strip: ETH · BNB · SOL between title and dashboard */
+.price-strip{display:flex;align-items:center;gap:0;background:var(--surface);
+  border-radius:12px;padding:13px 18px;margin:0 0 16px;overflow:hidden}
+.price-item{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:7px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.price-item+.price-item{border-left:1px solid var(--line);padding-left:16px;margin-left:16px}
+.price-item .k{color:var(--faint);font-size:.7rem;font-weight:650;letter-spacing:.1em}
+.price-item .p{font-size:.98rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.price-item.stale .p{color:var(--amber)}
+@media (max-width:430px){
+  .price-strip{padding:12px 14px}
+  .price-item{gap:5px}
+  .price-item+.price-item{padding-left:11px;margin-left:11px}
+  .price-item .p{font-size:.88rem}
+  .brand-mark{width:40px;height:40px}
+}
+.header-side{flex:0 0 auto;display:flex;align-items:flex-start}
+.theme-toggle{width:42px;height:42px;border-radius:50%;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:color .15s,border-color .15s,background .15s}
+.theme-toggle:hover{color:var(--ink);border-color:var(--muted)}
+.theme-toggle:active{transform:scale(.96)}
+.theme-toggle svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .icon-sun{display:none}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+.view{display:none}.view.active{display:block}
+
+/* Scoreboard: figures on a hairline grid, no cards */
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:12px;overflow:hidden}
+.stat{padding:20px 18px}
+.stat:nth-child(even){border-left:1px solid var(--line)}
+.stat:nth-child(n+3){border-top:1px solid var(--line)}
+.stat .v{font-size:1.42rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat .k{color:var(--muted);font-size:.8rem;margin-top:7px;line-height:1.45}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+
+/* Search + filters */
+.search-wrap{position:relative;margin-top:24px}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;
+  stroke:var(--faint);fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.search{background:var(--surface-2);border-color:transparent;border-radius:10px;padding:12px 14px 12px 40px;min-height:46px}
+.search:focus{background:var(--surface)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);min-width:0;max-width:100%;
+  border:1px solid var(--line-strong);border-radius:var(--radius);padding:12px 13px;width:100%;min-height:48px;
+  transition:border-color .15s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-tint)}
+textarea{resize:vertical;min-height:72px;line-height:1.6}
+label{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted);
+  margin:26px 0 9px;font-weight:550;line-height:1.4}
+label svg{width:16px;height:16px;flex:0 0 auto;stroke:var(--faint);fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+/* Segmented control: compact, glossy sliding thumb (iOS-style) */
+.filter-row{--seg-index:0;position:relative;display:flex;margin:18px 0 24px;height:34px;
+  background:var(--seg-track);border-radius:10px;padding:2px;box-shadow:var(--seg-track-shadow);
+  isolation:isolate}
+.filter-thumb{position:absolute;top:2px;bottom:2px;left:2px;z-index:0;
+  width:calc((100% - 4px)/3);border-radius:8px;background:var(--seg-thumb);
+  box-shadow:var(--seg-thumb-shadow);pointer-events:none;
+  transform:translateX(calc(var(--seg-index)*100%));
+  transition:transform .42s cubic-bezier(.32,.72,0,1)}
+#filters .chip{position:relative;z-index:1;flex:1 1 0;min-width:0;border:0;background:none;
+  border-radius:8px;padding:0;min-height:0;height:30px;color:var(--muted);
+  font-size:.86rem;font-weight:550;line-height:1;text-align:center;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .25s ease}
+#filters .chip:hover{color:var(--ink)}
+#filters .chip:active{transform:none}
+#filters .chip.on{color:var(--ink);font-weight:650;background:none;border-color:transparent}
+#filters .chip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Trade list: rows divided by hairlines */
+#trade-list{background:var(--surface);border-radius:12px;overflow:hidden}
+.trade{padding:20px 18px 18px 0;border-bottom:1px solid var(--line);margin-left:18px}
+.trade:last-child{border-bottom:0}
+.trade h3{margin:0;font-size:1.06rem;font-weight:650;letter-spacing:-.01em;
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.trade h3 .chain{color:var(--faint);font-weight:500;font-size:.86rem;margin-left:7px}
+.badge{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.badge.open{color:var(--amber)}.badge.open::before{background:var(--amber)}
+.badge.closed{color:var(--muted)}.badge.closed::before{background:var(--accent)}
+.meta{color:var(--muted);font-size:.88rem;margin-top:9px;line-height:1.65;font-variant-numeric:tabular-nums}
+.trade-lines{margin:14px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);
+  column-gap:14px;row-gap:7px;font-size:.9rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.trade-lines dt{color:var(--faint);font-weight:550;white-space:nowrap}
+.trade-lines dd{margin:0;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.trade-lines dd b{color:var(--ink);font-weight:600}
+.meta .usd{color:var(--faint)}
+.pnl{font-weight:650;font-size:1.04rem;margin-top:13px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pnl .usd{font-weight:550;font-size:.92rem;opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:8px 14px;min-height:37px;font-size:.86rem;line-height:1.35;
+  display:inline-flex;align-items:center;transition:border-color .15s,color .15s,background .15s}
+button.chip:hover{border-color:var(--muted);color:var(--ink)}
+button.chip:active{transform:scale(.97)}
+.chip.on{background:var(--chip-on-bg);color:var(--chip-on-ink);border-color:var(--chip-on-bg);font-weight:550}
+span.chip.on{background:var(--accent-tint);color:var(--accent);border-color:transparent}
+.chip .x{margin-left:7px;opacity:.6}
+.chip .x:hover{opacity:1}
+.trade-actions{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.trade-actions .btn{width:auto}
+.details{display:none;margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+.details.open{display:block}
+.details p{margin:13px 0;font-size:.94rem;line-height:1.65;max-width:62ch}
+.details b{color:var(--muted);font-weight:550}
+.empty{padding:48px 22px;color:var(--muted);background:var(--surface);border-radius:12px}
+.empty p{line-height:1.7;margin:0;max-width:44ch;font-size:.96rem}
+.empty p b{color:var(--ink);font-weight:600}
+
+/* Buttons */
+.btn{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:13px 18px;min-height:50px;font-weight:600;width:100%;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.3;
+  transition:background .15s,border-color .15s,transform .1s}
+.btn svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:active{transform:scale(.985)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.btn.secondary:hover{border-color:var(--muted);background:var(--surface-2)}
+.btn.danger{background:var(--surface);color:var(--neg);border-color:var(--line-strong)}
+.btn.danger:hover{border-color:var(--neg);background:var(--surface)}
+.btn.small{width:auto;padding:10px 16px;min-height:44px;font-size:.9rem;font-weight:550}
+.btn.text{width:auto;padding:9px 12px;min-height:40px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface);color:var(--muted);font-weight:550;font-size:.9rem}
+.btn.text:hover{color:var(--ink);border-color:var(--line-strong);background:var(--surface-2)}
+.btn.text.accent{color:var(--accent);border-color:var(--accent-tint);background:var(--accent-tint)}
+.btn.text.accent:hover{color:var(--accent-hover);border-color:var(--accent)}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid2>*{min-width:0}
+.card{background:var(--surface);border-radius:12px;padding:12px 18px;margin:16px 0}
+h2.sec{font-size:1.02rem;font-weight:650;letter-spacing:-.01em;margin:40px 0 10px}
+.muted{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:62ch;margin:10px 0}
+.muted b{color:var(--ink);font-weight:600}
+
+/* Bottom navigation */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tab-bg);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);
+  border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs .inner{max-width:680px;margin:0 auto;display:flex;padding:0 12px}
+nav.tabs button{flex:1;color:var(--faint);padding:11px 4px 10px;min-height:54px;font-size:.74rem;font-weight:550;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s}
+nav.tabs button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.active{color:var(--accent)}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active:hover{color:var(--accent)}
+/* Log trade: circular + button, inverts with theme (black on light, white on dark) */
+.fab{position:fixed;right:max(20px,calc(50% - 340px + 20px));bottom:calc(88px + var(--safe-b));z-index:21;
+  width:56px;height:56px;border-radius:50%;padding:0;
+  background:var(--fab-bg);color:var(--fab-ink);border:1px solid var(--fab-border);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--fab-shadow);transition:background .2s,color .2s,border-color .2s,transform .1s}
+.fab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round}
+.fab:hover{background:var(--fab-hover);border-color:var(--fab-hover)}
+.fab:active{transform:scale(.97)}
+.fab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Form sheet */
+.modal{position:fixed;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;overflow-x:clip;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  display:none;background:var(--bg);max-width:100vw}
+.modal.open{display:block}
+.modal .wrap{padding-top:0;padding-bottom:calc(48px + var(--safe-b))}
+.modal h2{margin:0;font-size:1.5rem;font-weight:650;letter-spacing:-.022em}
+.modal-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;margin:0 -20px;padding:calc(18px + var(--safe-t)) 20px 14px;
+  background:var(--tab-bg);backdrop-filter:blur(20px) saturate(1.8);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid var(--line)}
+.modal-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+  transition:color .15s,border-color .15s,background .15s,transform .1s}
+.modal-close:hover{color:var(--ink);border-color:var(--muted)}
+.modal-close:active{transform:scale(.94)}
+.modal-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round}
+.modal h2.sec{margin-top:46px;padding-top:30px;border-top:1px solid var(--line)}
+.equiv{font-size:.86rem;color:var(--accent);font-weight:550;margin-top:9px;line-height:1.5;min-height:1.1em;
+  font-variant-numeric:tabular-nums}
+.hint{font-size:.82rem;color:var(--faint);margin-top:10px;line-height:1.6;max-width:58ch}
+.rate-row{display:flex;gap:10px;align-items:end}
+.rate-row>div{flex:1}.rate-row button{flex:0 0 auto}
+.add-emo{display:flex;gap:12px;margin-top:14px}
+.add-emo input{flex:1}.add-emo button{flex:0 0 auto}
+input[type=range]{padding:0;min-height:36px;accent-color:var(--accent);background:transparent;border:0}
+input[type=range]:focus{box-shadow:none}
+
+/* Rules */
+.rule-row{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rule-row:last-child{border-bottom:0}
+.rule-row .txt{flex:1;font-size:.95rem;line-height:1.55}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.seg button{background:transparent;color:var(--muted);padding:9px 14px;min-height:39px;font-size:.82rem;font-weight:550;transition:background .15s,color .15s}
+.seg button.on-f{background:var(--accent);color:var(--accent-ink)}
+.seg button.on-b{background:var(--neg);color:#fff}
+.seg button:hover{color:var(--ink)}
+.seg button.on-f:hover,.seg button.on-b:hover{color:#fff}
+
+/* Voice notes */
+audio{width:100%;max-width:100%;margin:10px 0 4px;accent-color:var(--accent)}
+.note-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.note-item:last-child{border-bottom:0}
+.note-item .meta{display:flex;justify-content:space-between;align-items:center;margin-top:0}
+.rec-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neg);margin-right:8px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* Tables */
+table{width:100%;max-width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:13px 10px 13px 0;line-height:1.5;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{padding-right:0;text-align:right}
+tr:last-child td{border-bottom:0}
+th{color:var(--faint);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(154px + var(--safe-b));
+  background:var(--toast-bg);color:var(--toast-ink);padding:13px 20px;border-radius:999px;z-index:50;display:none;
+  max-width:90vw;text-align:center;font-weight:550;font-size:.92rem;line-height:1.45;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)}
+
+@media (min-width:760px){
+  .wrap{padding-left:24px;padding-right:24px}
+  .modal-head{margin:0 -24px;padding-left:24px;padding-right:24px}
+  header.app{padding-top:48px}
+  header.app h1{font-size:2rem}
+  .scoreboard{grid-template-columns:repeat(4,1fr)}
+  .stat{padding:22px 16px 20px}
+  .stat:first-child{padding-left:16px}
+  .stat:nth-child(even){padding-left:16px}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat:nth-child(n+3){border-top:0}
+  .grid2{gap:18px}
+}
+@media (max-width:430px){
+  .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  header.app h1{font-size:1.55rem}
+  .stat .v{font-size:1.28rem}
+}
+
+/* Other-specify fields (revealed when "Other" is selected) */
+.other-field{margin-top:10px}
+.other-field[hidden]{display:none}
+
+/* Tablet: wider column, two-column trade grid */
+@media (min-width:768px){
+  .wrap{max-width:880px;padding-left:32px;padding-right:32px}
+  .modal .wrap{max-width:760px}
+  .modal-head{margin:0 -32px;padding-left:32px;padding-right:32px}
+  header.app{padding-top:52px}
+  header.app h1{font-size:2.3rem}
+  .price-strip{padding:15px 22px}
+  .price-item .p{font-size:1.05rem}
+  #trade-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;background:transparent;border-radius:0;overflow:visible}
+  #trade-list .trade{background:var(--surface);border-radius:12px;border-bottom:0;
+    margin-left:0;padding:22px}
+  #trade-list .empty{grid-column:1/-1}
+  nav.tabs .inner{max-width:880px}
+  .fab{right:max(32px,calc(50% - 440px + 32px))}
+}
+/* Desktop: use the width intentionally, keep hierarchy and alignment */
+@media (min-width:1024px){
+  .wrap{max-width:1240px;padding-left:40px;padding-right:40px}
+  .modal .wrap{max-width:880px}
+  .modal-head{margin:0 -40px;padding-left:40px;padding-right:40px}
+  header.app{padding:60px 0 24px}
+  header.app h1{font-size:2.6rem}
+  header.app p{font-size:.95rem;max-width:52ch}
+  .brand-mark{width:54px;height:54px;border-radius:13px}
+  /* Price strip: three contained sections, label left and value right in
+     each, split by hairlines so the width reads as structure, not gaps */
+  .price-strip{padding:14px 24px;margin-bottom:20px}
+  .price-item{justify-content:space-between;padding-right:24px}
+  .price-item+.price-item{padding-left:24px;margin-left:0}
+  .price-item:last-child{padding-right:0}
+  .price-item .p{font-size:1.12rem}
+  .price-item .k{font-size:.74rem}
+  .scoreboard{border-radius:14px}
+  .stat{padding:18px 24px 16px}
+  .stat .v{font-size:1.52rem}
+  .stat .k{margin-top:5px;line-height:1.4}
+  /* Toolbar row: search left, compact segmented filter right, both edges
+     aligned with the card grid below. The middle column is plain
+     whitespace, so neither control is stretched to fill the width. */
+  #view-trades.active{display:grid;align-items:center;
+    grid-template-columns:minmax(0,700px) minmax(24px,1fr) 320px}
+  #view-trades .price-strip,#view-trades .scoreboard,
+  #view-trades #trade-list{grid-column:1/-1}
+  #view-trades .search-wrap{grid-column:1;margin:28px 0 24px}
+  #view-trades .filter-row{grid-column:3;margin:28px 0 24px}
+  #trade-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  /* Empty state: spans two card columns, short, text at a readable
+     measure aligned with the grid instead of a tall blank card */
+  .empty{padding:28px 32px}
+  .empty p{max-width:64ch;line-height:1.65}
+  #trade-list .empty{grid-column:span 2}
+  .trade h3{font-size:1.1rem}
+  .details p{max-width:none}
+  /* Insights: sections in two columns, headings span the grid */
+  #insights-body{display:grid;grid-template-columns:230px minmax(0,1fr);
+    column-gap:36px;align-items:start}
+  #insights-body>h2.sec{margin-top:34px}
+  #insights-body>.scoreboard,#insights-body>.card{margin-top:28px}
+  #insights-body>.empty{grid-column:1/-1;max-width:780px;margin-top:28px}
+  #insights-body>.muted{grid-column:2}
+  #insights-body .scoreboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #insights-body .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  #insights-body .stat:nth-child(odd){border-left:0}
+  /* Rules and backup: readable measure, not stretched */
+  #view-rules,#view-settings{max-width:820px;margin:0 auto}
+  /* Tab bar: full width bar, items grouped and centred at desktop measure */
+  nav.tabs .inner{max-width:1240px;justify-content:center;gap:12px}
+  nav.tabs button{flex:0 0 auto;min-width:132px}
+  .fab{right:max(40px,calc(50% - 620px + 40px));bottom:calc(96px + var(--safe-b))}
+  .grid2{gap:22px}
+  .modal h2{font-size:1.7rem}
+}
+@media (min-width:1440px){
+  .wrap{max-width:1320px}
+  #view-trades.active{grid-template-columns:minmax(0,760px) minmax(24px,1fr) 320px}
+  nav.tabs .inner{max-width:1320px}
+  .fab{right:max(40px,calc(50% - 660px + 40px))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="header-main">
+      <img class="brand-mark" src="icon-192.png" alt="" width="46" height="46">
+      <div>
+        <p class="eyebrow">Meme coins</p>
+        <h1>Trading journal</h1>
+        <p>Entry, exit, narrative, emotions, rules. Saved only on this device.</p>
+      </div>
+    </div>
+    <div class="header-side">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TRADES -->
+  <section id="view-trades" class="view active">
+    <div class="price-strip" id="price-strip" aria-label="Live prices in USD">
+      <div class="price-item" id="price-eth"><span class="k">ETH</span><span class="p">…</span></div>
+      <div class="price-item" id="price-bnb"><span class="k">BNB</span><span class="p">…</span></div>
+      <div class="price-item" id="price-sol"><span class="k">SOL</span><span class="p">…</span></div>
+    </div>
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+      <input class="search" id="search" type="search" placeholder="Search coin, narrative, emotion…" aria-label="Search trades">
+    </div>
+    <div class="filter-row" id="filters" role="group" aria-label="Filter trades" data-selected="all">
+      <span class="filter-thumb" aria-hidden="true"></span>
+      <button type="button" class="chip on" data-f="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-f="open" aria-pressed="false">Open</button>
+      <button type="button" class="chip" data-f="closed" aria-pressed="false">Closed</button>
+    </div>
+    <div id="trade-list"></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="view-insights" class="view">
+    <div id="insights-body"></div>
+  </section>
+
+  <!-- RULES -->
+  <section id="view-rules" class="view">
+    <h2 class="sec">My trading rules</h2>
+    <p class="muted">These are your guidelines. Every trade gets checked against them, followed or broke, so you can see whether discipline actually pays. Edit them to match how you trade.</p>
+    <div class="card" id="rules-list"></div>
+    <div class="row">
+      <input id="new-rule" placeholder="Add a rule, e.g. Never buy a green candle">
+      <button class="btn small" id="add-rule" style="flex:0 0 auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS / BACKUP -->
+  <section id="view-settings" class="view">
+    <h2 class="sec">Backup</h2>
+    <p class="muted">Your journal lives only on this device. No account, no server. Export a backup file regularly (it includes your voice notes, custom emotions and saved SOL/USD rates) and keep it somewhere safe, like emailing it to yourself or saving it in Files/Drive. Import restores everything on any device.</p>
+    <div class="card">
+      <button class="btn" id="export-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11"/><path d="M4 19.5h16"/></svg>Export backup (.json)</button>
+      <div style="height:10px"></div>
+      <button class="btn secondary" id="import-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 19.5h16"/></svg>Import backup</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+      <p class="muted" id="backup-status"></p>
+    </div>
+    <h2 class="sec">Install on your phone</h2>
+    <div class="card">
+      <p class="muted"><b>iPhone:</b> open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+      <p class="muted"><b>Android:</b> open in Chrome, tap the menu, then <b>Install app</b> / <b>Add to Home screen</b>.</p>
+    </div>
+    <h2 class="sec">Danger zone</h2>
+    <div class="card">
+      <button class="btn danger" id="wipe-btn">Delete all journal data on this device</button>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="new-trade-btn" aria-label="Log trade" title="Log trade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="tabs"><div class="inner">
+  <button data-view="trades" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5"/><path d="M5 4v16"/><path d="M9 9h6M9 13h4"/></svg>Trades</button>
+  <button data-view="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Insights</button>
+  <button data-view="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Rules</button>
+  <button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11"/><path d="M4 19h16"/></svg>Backup</button>
+</div></nav>
+
+<!-- TRADE FORM -->
+<div class="modal" id="trade-modal">
+  <div class="wrap">
+    <div class="modal-head">
+      <h2 id="form-title">Log a trade</h2>
+      <button type="button" class="modal-close" id="form-close-btn" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="trade-form">
+      <div class="grid2">
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/></svg>Coin *</label><input name="coin" required placeholder="e.g. BONK"></div>
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-5.7-5.7L12 6.6"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 5.7 5.7L12 17.4"/></svg>Chain</label>
+          <select name="chain">
+            <option>Solana</option><option>Ethereum</option><option>Base</option>
+            <option>BSC</option><option>Arbitrum</option><option>Polygon</option>
+            <option>Avalanche</option><option>Sui</option><option>TON</option>
+            <option>Tron</option><option>Other</option>
+          </select>
+          <div class="other-field" id="chain-other-wrap" hidden>
+            <input name="chainOther" placeholder="Which chain?" maxlength="40" aria-label="Specify chain">
+          </div>
+        </div>
+      </div>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Entry date &amp; time</label>
+      <input type="datetime-local" name="entryAt">
+      <div class="grid2">
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16.5 15h.01"/></svg>Amount spent *</label><input type="number" step="any" min="0" name="amountIn" required placeholder="0.0">
+          <div class="equiv" id="equiv-in"></div></div>
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.5"/></svg>Currency</label>
+          <select name="currency"><option>SOL</option><option>USD</option><option>Other</option></select>
+          <div class="other-field" id="currency-other-wrap" hidden>
+            <input name="currencyOther" placeholder="Which currency? e.g. ETH" maxlength="12" aria-label="Specify currency">
+          </div>
+        </div>
+      </div>
+      <div id="rate-entry-block">
+        <div class="rate-row">
+          <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>SOL price in USD, saved with this trade</label>
+          <input type="number" step="any" min="0" name="rateEntry" placeholder="e.g. 145.20"></div>
+          <button type="button" class="btn secondary small" id="rate-entry-live">Use live</button>
+        </div>
+        <p class="hint" id="rate-entry-hint">Locked in when you save, so the USD value never floats later. Edit it if you entered at a different price.</p>
+      </div>
+      <div class="grid2">
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Entry market cap (optional)</label><input name="entryMcap" placeholder="e.g. 250k"></div>
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5Z"/><circle cx="8" cy="8" r="1.4"/></svg>Entry price (optional)</label><input name="entryPrice" placeholder="e.g. 0.0000123"></div>
+      </div>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5"/><path d="M5 4v16M9 9h6M9 13h4"/></svg>Narrative: what's the story / meta?</label>
+      <textarea name="narrative" placeholder="e.g. AI agent meta heating up, dev is doxxed, CT pushing it"></textarea>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>Where did you find it?</label>
+      <select name="source">
+        <option value="">Select…</option><option>X / Twitter</option><option>Telegram</option>
+        <option>Scanner (Dexscreener etc.)</option><option>Friend / group chat</option>
+        <option>YouTube / stream</option><option>Other</option>
+      </select>
+      <div class="other-field" id="source-other-wrap" hidden>
+        <input name="sourceOther" placeholder="Where exactly did you find it?" maxlength="60" aria-label="Specify source">
+      </div>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="m10 8-4 4 4 4M6 12h11"/></svg>What made you go in?</label>
+      <textarea name="entryReason" placeholder="Be honest. The real reason"></textarea>
+
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>How did you feel? (tap all that apply)</label>
+      <div class="chips" id="emotion-chips"></div>
+      <div class="add-emo">
+        <input id="custom-emotion" placeholder="Add your own emotion, e.g. Diamond hands" maxlength="40">
+        <button type="button" class="btn secondary small" id="add-emotion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+      </div>
+      <p class="hint">Your own emotions are saved for future trades. Tap ✕ on one to remove it from the list.</p>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>Emotion intensity: <span id="intensity-val">5</span>/10</label>
+      <input type="range" name="intensity" min="1" max="10" value="5" id="intensity">
+
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Voice note: say how it felt, while it's fresh</label>
+      <div id="voice-area">
+        <div class="row">
+          <button type="button" class="btn secondary" id="record-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Record voice note</button>
+          <button type="button" class="btn secondary" id="upload-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 19.5h16"/></svg>Upload audio</button>
+        </div>
+        <input type="file" id="audio-file" accept="audio/*" hidden>
+        <p class="muted" id="record-status"></p>
+        <div id="note-list"></div>
+      </div>
+
+      <h2 class="sec" id="exit-heading">Exit (leave blank if still in)</h2>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Exit date &amp; time</label>
+      <input type="datetime-local" name="exitAt">
+      <div class="grid2">
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16.5 15h.01"/></svg>Amount received</label><input type="number" step="any" min="0" name="amountOut" placeholder="0.0">
+          <div class="equiv" id="equiv-out"></div></div>
+        <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Exit market cap (optional)</label><input name="exitMcap" placeholder="e.g. 1.2M"></div>
+      </div>
+      <div id="rate-exit-block">
+        <div class="rate-row">
+          <div><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>SOL price in USD at exit, saved with this trade</label>
+          <input type="number" step="any" min="0" name="rateExit" placeholder="e.g. 152.80"></div>
+          <button type="button" class="btn secondary small" id="rate-exit-live">Use live</button>
+        </div>
+        <p class="hint">Locked in when you save the exit, so USD PnL uses the price at the time, not today's.</p>
+      </div>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5Z"/><circle cx="8" cy="8" r="1.4"/></svg>Exit price (optional)</label>
+      <input name="exitPrice" placeholder="e.g. 0.0000456">
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="m14 8 4 4-4 4M18 12H7"/></svg>What made you exit?</label>
+      <textarea name="exitReason" placeholder="Hit target, dev sold, panic, boredom…"></textarea>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6Z"/><path d="M14.5 3.5v4.5H19M9 12h6M9 16h6"/></svg>Notes</label>
+      <textarea name="notes" placeholder="Anything else worth remembering"></textarea>
+
+      <h2 class="sec">Rules check</h2>
+      <p class="muted">Did this trade follow your guidelines?</p>
+      <div class="card" id="form-rules"></div>
+
+      <button class="btn" type="submit" style="margin-top:18px">Save trade</button>
+      <div style="height:10px"></div>
+      <button class="btn secondary" type="button" id="cancel-btn">Cancel</button>
+      <div style="height:10px"></div>
+      <button class="btn danger" type="button" id="delete-btn" style="display:none">Delete this trade</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- IndexedDB (schema unchanged from v1: backward compatible) ---------- */
+const DB_NAME="meme-journal", DB_VER=2;
+let dbPromise=null;
+function db(){
+  if(dbPromise) return dbPromise;
+  dbPromise=new Promise((res,rej)=>{
+    const r=indexedDB.open(DB_NAME,DB_VER);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      if(!d.objectStoreNames.contains("trades")) d.createObjectStore("trades",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("rules")) d.createObjectStore("rules",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("voiceNotes")) d.createObjectStore("voiceNotes",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("settings")) d.createObjectStore("settings",{keyPath:"id"});
+    };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+  return dbPromise;
+}
+async function store(name,mode){ const d=await db(); return d.transaction(name,mode).objectStore(name); }
+function reqP(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function getAll(name){ return reqP((await store(name,"readonly")).getAll()); }
+async function put(name,val){ return reqP((await store(name,"readwrite")).put(val)); }
+async function del(name,key){ return reqP((await store(name,"readwrite")).delete(key)); }
+async function clearStore(name){ return reqP((await store(name,"readwrite")).clear()); }
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+
+/* ---------- State ---------- */
+const EMOTIONS=["FOMO","Excited","Calm","Confident","Anxious","Greedy","Bored","Revenge trading","Desperate","Patient"];
+const CUSTOM_KEY="meme-journal-custom-emotions";
+function loadCustomEmotions(){
+  try{ const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");
+    return Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()):[]; }
+  catch(e){ return []; }
+}
+function saveCustomEmotions(){
+  try{ localStorage.setItem(CUSTOM_KEY,JSON.stringify(customEmotions)); }catch(e){}
+  put("settings",{id:"customEmotions",value:customEmotions}).catch(()=>{});
+}
+let customEmotions=loadCustomEmotions();
+const DEFAULT_RULES=[
+  "Checked liquidity and that it can't be pulled easily",
+  "Checked holders / top wallets aren't too concentrated",
+  "Position size within my limit",
+  "Exit plan decided before entering",
+  "Not chasing a green candle",
+  "Dev / contract checked (mint, freeze, taxes)"
+];
+let trades=[], rules=[], voiceNotes=[], filter="all", searchQ="";
+let editingId=null, formEmotions=new Set(), formRuleChecks={}, pendingNotes=[], removedNoteIds=[];
+let formBaseline=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2800); }
+function fmt(n){ if(n==null||isNaN(n)) return "-";
+  return (Math.abs(n)>=1000? n.toLocaleString(undefined,{maximumFractionDigits:2})
+    : n.toLocaleString(undefined,{maximumFractionDigits:4})); }
+function fmtUsd(n){ if(n==null||isNaN(n)) return "-";
+  return "$"+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtSigned(n,cur){ return (n>0?"+":n<0?"−":"")+fmt(Math.abs(n))+" "+cur; }
+function fmtSignedUsd(n){ return (n>0?"+":n<0?"−":"")+fmtUsd(n); }
+function isClosed(t){ return t.amountOut!==null && t.amountOut!==undefined && t.amountOut!==""; }
+function pnl(t){ return isClosed(t)? Number(t.amountOut)-Number(t.amountIn) : null; }
+function multiple(t){ return isClosed(t)&&Number(t.amountIn)>0? Number(t.amountOut)/Number(t.amountIn) : null; }
+/* USD values come only from rates snapshotted at save time, never today's price. */
+function usdInOf(t){
+  if(t.currency==="USD") return Number(t.amountIn);
+  if(typeof t.usdIn==="number") return t.usdIn;
+  if(typeof t.solUsdRateEntry==="number") return Number(t.amountIn)*t.solUsdRateEntry;
+  return null;
+}
+function usdOutOf(t){
+  if(!isClosed(t)) return null;
+  if(t.currency==="USD") return Number(t.amountOut);
+  if(typeof t.usdOut==="number") return t.usdOut;
+  if(typeof t.solUsdRateExit==="number") return Number(t.amountOut)*t.solUsdRateExit;
+  return null;
+}
+function usdPnl(t){ const a=usdInOf(t), b=usdOutOf(t);
+  return (a===null||b===null)?null:b-a; }
+function ruleScore(t){
+  const vals=Object.values(t.ruleChecks||{}).filter(v=>v==="followed"||v==="broke");
+  if(!vals.length) return null;
+  return {followed:vals.filter(v=>v==="followed").length,total:vals.length};
+}
+
+/* ---------- Live prices ETH / BNB / SOL (display + SOL form prefill only) ---------- */
+const PRICE_KEY="meme-journal-sol-price";        // legacy SOL cache (kept in sync)
+const PRICES_KEY="meme-journal-prices";          // {ETH:{rate,ts},BNB:{...},SOL:{...}}
+let solPrice=null; // {rate, ts, stale}. Drives form prefills/snapshots
+let prices={ETH:null,BNB:null,SOL:null};
+try{ const c=JSON.parse(localStorage.getItem(PRICES_KEY)||"null");
+  if(c) for(const k of ["ETH","BNB","SOL"])
+    if(c[k]&&typeof c[k].rate==="number") prices[k]={rate:c[k].rate,ts:c[k].ts||0,stale:true};
+}catch(e){}
+try{ const c=JSON.parse(localStorage.getItem(PRICE_KEY)||"null");
+  if(c&&typeof c.rate==="number"&&!prices.SOL) prices.SOL={rate:c.rate,ts:c.ts||0,stale:true};
+}catch(e){}
+if(prices.SOL) solPrice=prices.SOL;
+async function fetchJson(url){ const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok) throw new Error(r.status); return r.json(); }
+function setPrice(sym,rate){
+  if(!(rate>0&&isFinite(rate))) return false;
+  prices[sym]={rate,ts:Date.now(),stale:false};
+  if(sym==="SOL") solPrice=prices.SOL;
+  return true;
+}
+function cachePrices(){
+  try{
+    const out={};
+    for(const k of ["ETH","BNB","SOL"]) if(prices[k]) out[k]={rate:prices[k].rate,ts:prices[k].ts};
+    localStorage.setItem(PRICES_KEY,JSON.stringify(out));
+    if(prices.SOL) localStorage.setItem(PRICE_KEY,JSON.stringify({rate:prices.SOL.rate,ts:prices.SOL.ts}));
+  }catch(e){}
+}
+async function fetchPrices(){
+  let got=0; const updated=new Set();
+  const mark=(sym,rate)=>{ if(setPrice(sym,rate)){ got++; updated.add(sym); } };
+  // 1) CoinGecko: all three in one call
+  try{
+    const d=await fetchJson("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd");
+    mark("ETH",parseFloat(d.ethereum?.usd));
+    mark("BNB",parseFloat(d.binancecoin?.usd));
+    mark("SOL",parseFloat(d.solana?.usd));
+  }catch(e){}
+  // 2) Coinbase spot per symbol for anything missing
+  for(const sym of ["ETH","BNB","SOL"]){
+    if(updated.has(sym)) continue;
+    try{
+      const d=await fetchJson(`https://api.coinbase.com/v2/prices/${sym}-USD/spot`);
+      mark(sym,parseFloat(d.data.amount));
+    }catch(e){}
+  }
+  // 3) Binance per symbol as last resort
+  for(const sym of ["ETH","BNB","SOL"]){
+    if(updated.has(sym)) continue;
+    try{
+      const d=await fetchJson(`https://api.binance.com/api/v3/ticker/price?symbol=${sym}USDT`);
+      mark(sym,parseFloat(d.price));
+    }catch(e){}
+  }
+  if(got) cachePrices();
+  for(const k of ["ETH","BNB","SOL"])
+    if(prices[k]&&!updated.has(k)) prices[k].stale=true;
+  if(prices.SOL) solPrice=prices.SOL;
+  renderPrices(); updateEquivs();
+}
+/* Kept name: form "Use live" buttons and openForm call this. */
+async function fetchSolPrice(){ return fetchPrices(); }
+function renderPrices(){
+  for(const sym of ["ETH","BNB","SOL"]){
+    const item=document.getElementById("price-"+sym.toLowerCase());
+    if(!item) continue;
+    const val=item.querySelector(".p"), pr=prices[sym];
+    if(!pr){ val.textContent="-"; item.classList.add("stale");
+      item.title=sym+" price unavailable right now"; continue; }
+    const ageMin=Math.round((Date.now()-pr.ts)/60000);
+    const stale=pr.stale||ageMin>10;
+    val.textContent=fmtUsd(pr.rate);
+    item.classList.toggle("stale",stale);
+    item.title=stale?`Last known ${sym} price (${ageMin} min old)`:`Live ${sym} price (USD)`;
+  }
+}
+
+async function loadAll(){
+  [trades,rules,voiceNotes]=await Promise.all([getAll("trades"),getAll("rules"),getAll("voiceNotes")]);
+  try{
+    const settings=await getAll("settings");
+    const saved=settings.find(x=>x.id==="customEmotions");
+    if(saved&&Array.isArray(saved.value)) customEmotions=saved.value.filter(x=>typeof x==="string"&&x.trim());
+    else if(customEmotions.length) saveCustomEmotions(); // migrate from localStorage
+  }catch(e){}
+  if(!rules.length){
+    rules=DEFAULT_RULES.map((text,i)=>({id:uid()+i,text,order:i}));
+    for(const r of rules) await put("rules",r);
+  }
+  rules.sort((a,b)=>(a.order??0)-(b.order??0));
+  trades.sort((a,b)=>String(b.entryAt||b.createdAt).localeCompare(String(a.entryAt||a.createdAt)));
+  renderAll();
+}
+
+/* ---------- Rendering ---------- */
+function statsFor(cur){
+  const closed=trades.filter(t=>t.currency===cur&&isClosed(t));
+  const net=closed.reduce((s,t)=>s+pnl(t),0);
+  const wins=closed.filter(t=>pnl(t)>0).length;
+  const mults=closed.map(multiple).filter(m=>m!==null);
+  return {closed:closed.length,net,
+    winRate:closed.length?Math.round(wins/closed.length*100):null,
+    avgMult:mults.length?mults.reduce((a,b)=>a+b,0)/mults.length:null};
+}
+function usdStats(){
+  const list=trades.filter(t=>isClosed(t)&&usdPnl(t)!==null);
+  return {n:list.length, net:list.reduce((s,t)=>s+usdPnl(t),0)};
+}
+function renderScoreboard(){
+  const open=trades.filter(t=>!isClosed(t)).length;
+  const closed=trades.filter(isClosed);
+  const sol=statsFor("SOL"), usd=usdStats();
+  const wins=closed.filter(t=>pnl(t)>0).length;
+  const mults=closed.map(multiple).filter(m=>m!==null);
+  const avgMult=mults.length?mults.reduce((a,b)=>a+b,0)/mults.length:null;
+  $("#scoreboard").innerHTML=`
+    <div class="stat"><div class="v ${sol.net>0?"pos":sol.net<0?"neg":""}">${sol.closed?fmtSigned(sol.net,"SOL"):"-"}</div><div class="k">Net PnL (SOL) · ${open} open</div></div>
+    <div class="stat"><div class="v ${usd.net>0?"pos":usd.net<0?"neg":""}">${usd.n?fmtSignedUsd(usd.net):"-"}</div><div class="k">Net PnL (USD, at saved rates)</div></div>
+    <div class="stat"><div class="v">${closed.length?Math.round(wins/closed.length*100)+"%":"-"}</div><div class="k">Win rate · ${closed.length} closed</div></div>
+    <div class="stat"><div class="v">${avgMult===null?"-":avgMult.toFixed(2)+"x"}</div><div class="k">Average multiple · ${trades.length} total</div></div>`;
+}
+function usdNote(t,usd,rate){
+  if(t.currency!=="SOL") return "";
+  return usd!==null?` <span class="usd">(≈ ${fmtUsd(usd)}${rate?` @ ${fmtUsd(rate)}`:""})</span>`
+                   :` <span class="usd">(USD rate not recorded)</span>`;
+}
+function tradeCard(t){
+  const closed=isClosed(t), p=pnl(t), m=multiple(t), rs=ruleScore(t), up=usdPnl(t);
+  const notes=voiceNotes.filter(n=>n.tradeId===t.id);
+  const when=t.entryAt?new Date(t.entryAt).toLocaleString(undefined,
+    {dateStyle:"medium",timeStyle:"short"}):"";
+  const lines=[];
+  if(when) lines.push(["Date",esc(when)]);
+  lines.push(["In",`<b>${fmt(Number(t.amountIn))} ${esc(t.currency)}</b>${usdNote(t,usdInOf(t),t.solUsdRateEntry)}`]);
+  if(closed) lines.push(["Out",`<b>${fmt(Number(t.amountOut))} ${esc(t.currency)}</b>${usdNote(t,usdOutOf(t),t.solUsdRateExit)}`]);
+  if(t.entryMcap||t.exitMcap)
+    lines.push(["Market cap",`${t.entryMcap?esc(t.entryMcap):"-"}${t.exitMcap?` → ${esc(t.exitMcap)}`:""}`]);
+  lines.push(["Rules",rs?`${rs.followed}/${rs.total} followed`:"not checked"]);
+  if(notes.length) lines.push(["Voice notes",String(notes.length)]);
+  return `<article class="trade">
+    <h3><span>${esc(t.coin)}<span class="chain">${esc(t.chain||"")}</span></span>
+    <span class="badge ${closed?"closed":"open"}">${closed?"Closed":"Open"}</span></h3>
+    <dl class="trade-lines">
+      ${lines.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}
+    </dl>
+    ${closed?`<div class="pnl ${p>0?"pos":p<0?"neg":""}">${fmtSigned(p,t.currency)}${t.currency==="SOL"&&up!==null?` <span class="usd">(${fmtSignedUsd(up)})</span>`:""}${m!==null?` · ${m.toFixed(2)}x`:""}${Number(t.amountIn)>0?` · ${(p/Number(t.amountIn)*100).toFixed(1)}%`:""}</div>`:""}
+    ${(t.emotions||[]).length?`<div class="chips">${t.emotions.map(e=>`<span class="chip on">${esc(e)}</span>`).join("")}<span class="chip">intensity ${esc(t.intensity??"-")}/10</span></div>`:""}
+    <div class="trade-actions">
+      <button class="btn text" data-act="toggle" data-id="${t.id}">Details</button>
+      ${closed?"":`<button class="btn text accent" data-act="close" data-id="${t.id}">Close trade</button>`}
+      <button class="btn text" data-act="edit" data-id="${t.id}">Edit</button>
+    </div>
+    <div class="details" id="details-${t.id}">
+      ${t.narrative?`<p><b>Narrative:</b> ${esc(t.narrative)}</p>`:""}
+      ${t.source?`<p><b>Found via:</b> ${esc(t.source)}</p>`:""}
+      ${t.entryReason?`<p><b>Why I went in:</b> ${esc(t.entryReason)}</p>`:""}
+      ${t.entryPrice?`<p><b>Entry price:</b> ${esc(t.entryPrice)}</p>`:""}
+      ${t.exitReason?`<p><b>Why I exited:</b> ${esc(t.exitReason)}</p>`:""}
+      ${t.exitPrice?`<p><b>Exit price:</b> ${esc(t.exitPrice)}</p>`:""}
+      ${t.exitAt?`<p><b>Exited:</b> ${esc(new Date(t.exitAt).toLocaleString())}</p>`:""}
+      ${t.notes?`<p><b>Notes:</b> ${esc(t.notes)}</p>`:""}
+      ${notes.map(n=>`<div class="note-item"><div class="meta"><span>Voice note · ${new Date(n.createdAt).toLocaleString()}</span></div><audio controls preload="metadata" src="${URL.createObjectURL(n.blob)}"></audio></div>`).join("")}
+    </div>
+  </article>`;
+}
+function renderTrades(){
+  renderScoreboard();
+  const q=searchQ.trim().toLowerCase();
+  const list=trades.filter(t=>(filter==="all"||(filter==="open"?!isClosed(t):isClosed(t)))&&
+    (!q||[t.coin,t.chain,t.narrative,t.source,(t.emotions||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  $("#trade-list").innerHTML=list.length?list.map(tradeCard).join(""):
+    `<div class="empty"><p>${trades.length?"No trades match this view.":"No trades logged yet. Tap the <b>+</b> button after your next entry."}</p></div>`;
+}
+function renderInsights(){
+  const closed=trades.filter(isClosed);
+  if(!closed.length){
+    $("#insights-body").innerHTML=`<div class="empty"><p>Close a few trades and your patterns will show up here: PnL by emotion, and whether following your rules actually pays.</p></div>`;
+    return;
+  }
+  let html="";
+  for(const cur of [...new Set(["SOL","USD",...closed.map(t=>t.currency)])]){
+    const s=statsFor(cur); if(!s.closed) continue;
+    const list=closed.filter(t=>t.currency===cur);
+    const best=[...list].sort((a,b)=>pnl(b)-pnl(a))[0];
+    const worst=[...list].sort((a,b)=>pnl(a)-pnl(b))[0];
+    html+=`<h2 class="sec">${cur}</h2><div class="scoreboard">
+      <div class="stat"><div class="v ${s.net>0?"pos":s.net<0?"neg":""}">${fmtSigned(s.net,cur)}</div><div class="k">Net PnL · ${s.closed} closed</div></div>
+      <div class="stat"><div class="v">${s.winRate}%</div><div class="k">Win rate</div></div>
+      <div class="stat"><div class="v">${s.avgMult===null?"-":s.avgMult.toFixed(2)+"x"}</div><div class="k">Average multiple</div></div>
+      <div class="stat"><div class="v" style="font-size:.98rem;line-height:1.5">${esc(best.coin)} <span class="pos">${fmtSigned(pnl(best),cur)}</span><br>${esc(worst.coin)} <span class="neg">${fmtSigned(pnl(worst),cur)}</span></div><div class="k">Best / worst</div></div>
+    </div>`;
+  }
+  const usd=usdStats();
+  if(usd.n) html+=`<h2 class="sec">USD (at saved SOL rates)</h2><div class="scoreboard">
+    <div class="stat"><div class="v ${usd.net>0?"pos":usd.net<0?"neg":""}">${fmtSignedUsd(usd.net)}</div><div class="k">Net USD PnL · ${usd.n} trades with rates</div></div>
+    <div class="stat"><div class="v">${fmtSignedUsd(usd.net/usd.n)}</div><div class="k">Average USD PnL per trade</div></div>
+  </div><p class="muted">USD figures use the SOL price locked in when each trade was saved. They don't move with today's price.</p>`;
+  const emo={};
+  for(const t of closed) for(const e of (t.emotions||[])){
+    const k=e+"|"+t.currency; emo[k]=emo[k]||{e,cur:t.currency,n:0,net:0,usd:0,usdN:0,wins:0};
+    emo[k].n++; emo[k].net+=pnl(t); if(pnl(t)>0)emo[k].wins++;
+    const up=usdPnl(t); if(up!==null){ emo[k].usd+=up; emo[k].usdN++; }
+  }
+  const emoRows=Object.values(emo).sort((a,b)=>(a.usdN?a.usd:a.net)-(b.usdN?b.usd:b.net));
+  if(emoRows.length) html+=`<h2 class="sec">PnL by emotion</h2><div class="card"><table>
+    <tr><th>Emotion</th><th>Trades</th><th>Win rate</th><th>Net</th></tr>
+    ${emoRows.map(r=>`<tr><td>${esc(r.e)}</td><td>${r.n}</td><td>${Math.round(r.wins/r.n*100)}%</td>
+      <td class="${r.net>0?"pos":r.net<0?"neg":""}">${fmtSigned(r.net,r.cur)}${r.cur==="SOL"&&r.usdN?`<br><span class="muted">${fmtSignedUsd(r.usd)}</span>`:""}</td></tr>`).join("")}
+    </table><p class="muted">Sorted worst first. The top row is the feeling that costs you most.</p></div>`;
+  const groups={all:{label:"Followed all checked rules",list:[]},some:{label:"Broke at least one rule",list:[]}};
+  for(const t of closed){ const rs=ruleScore(t); if(!rs) continue;
+    (rs.followed===rs.total?groups.all:groups.some).list.push(t); }
+  const gRows=Object.values(groups).filter(g=>g.list.length).map(g=>{
+    const byCur={}; let usdNet=0,usdN=0;
+    for(const t of g.list){ byCur[t.currency]=(byCur[t.currency]||0)+pnl(t);
+      const up=usdPnl(t); if(up!==null){ usdNet+=up; usdN++; } }
+    const wins=g.list.filter(t=>pnl(t)>0).length;
+    return `<tr><td>${g.label}</td><td>${g.list.length}</td><td>${Math.round(wins/g.list.length*100)}%</td>
+      <td>${Object.entries(byCur).map(([c,v])=>`<span class="${v>0?"pos":v<0?"neg":""}">${fmtSigned(v,c)}</span>`).join("<br>")}
+      ${usdN?`<br><span class="muted">${fmtSignedUsd(usdNet)} total</span>`:""}</td></tr>`;
+  }).join("");
+  if(gRows) html+=`<h2 class="sec">Rules vs results</h2><div class="card"><table>
+    <tr><th></th><th>Trades</th><th>Win rate</th><th>Net</th></tr>${gRows}</table></div>`;
+  const src={};
+  for(const t of closed){ if(!t.source) continue; const k=t.source+"|"+t.currency;
+    src[k]=src[k]||{s:t.source,cur:t.currency,n:0,net:0}; src[k].n++; src[k].net+=pnl(t); }
+  const srcRows=Object.values(src).sort((a,b)=>b.net-a.net);
+  if(srcRows.length) html+=`<h2 class="sec">PnL by source</h2><div class="card"><table>
+    <tr><th>Found via</th><th>Trades</th><th>Net</th></tr>
+    ${srcRows.map(r=>`<tr><td>${esc(r.s)}</td><td>${r.n}</td><td class="${r.net>0?"pos":r.net<0?"neg":""}">${fmtSigned(r.net,r.cur)}</td></tr>`).join("")}
+    </table></div>`;
+  $("#insights-body").innerHTML=html;
+}
+function renderRules(){
+  $("#rules-list").innerHTML=rules.length?rules.map(r=>`
+    <div class="rule-row"><span class="txt">${esc(r.text)}</span>
+    <button class="btn text" data-rule-edit="${r.id}">Edit</button>
+    <button class="btn text" data-rule-del="${r.id}" aria-label="Delete rule">✕</button></div>`).join("")
+    :`<p class="muted">No rules yet. Add your first guideline below.</p>`;
+}
+function renderAll(){ renderTrades(); renderInsights(); renderRules(); }
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+b.dataset.view));
+    $("#new-trade-btn").style.display=b.dataset.view==="trades"?"":"none";
+    window.scrollTo(0,0);
+  });
+});
+/* Segmented filter: sliding thumb follows the selected segment.
+   Thumb width/position are percentage-based, so resize/orientation
+   changes keep it aligned without re-measuring. */
+function setFilter(b){
+  const row=$("#filters"), chips=[...row.querySelectorAll(".chip")];
+  const i=chips.indexOf(b); if(i<0) return;
+  filter=b.dataset.f;
+  row.dataset.selected=filter;
+  row.style.setProperty("--seg-index",i);
+  chips.forEach(c=>{
+    c.classList.toggle("on",c===b);
+    c.setAttribute("aria-pressed",c===b?"true":"false");
+  });
+  renderTrades();
+}
+$("#filters").addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]"); if(!b) return;
+  setFilter(b);
+});
+$("#filters").addEventListener("keydown",e=>{
+  const keys=["ArrowLeft","ArrowRight","Home","End"];
+  if(!keys.includes(e.key)) return;
+  const chips=[...document.querySelectorAll("#filters .chip")];
+  const cur=chips.findIndex(c=>c.classList.contains("on"));
+  let next=cur;
+  if(e.key==="ArrowRight") next=Math.min(chips.length-1,cur+1);
+  if(e.key==="ArrowLeft") next=Math.max(0,cur-1);
+  if(e.key==="Home") next=0;
+  if(e.key==="End") next=chips.length-1;
+  if(next!==cur){ e.preventDefault(); setFilter(chips[next]); chips[next].focus(); }
+});
+/* Re-assert thumb position after resize/orientation (percentage layout
+   already tracks, this keeps state explicit and testable). */
+function syncFilterThumb(){
+  const row=$("#filters"); if(!row) return;
+  const chips=[...row.querySelectorAll(".chip")];
+  const i=Math.max(0,chips.findIndex(c=>c.classList.contains("on")));
+  row.style.setProperty("--seg-index",i);
+}
+window.addEventListener("resize",syncFilterThumb);
+window.addEventListener("orientationchange",syncFilterThumb);
+syncFilterThumb();
+$("#search").addEventListener("input",e=>{ searchQ=e.target.value; renderTrades(); });
+$("#trade-list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  if(b.dataset.act==="toggle") document.getElementById("details-"+b.dataset.id)?.classList.toggle("open");
+  if(b.dataset.act==="edit") openForm(trades.find(t=>t.id===b.dataset.id));
+  if(b.dataset.act==="close") openForm(trades.find(t=>t.id===b.dataset.id),true);
+});
+
+/* ---------- Rules CRUD ---------- */
+$("#add-rule").addEventListener("click",async()=>{
+  const inp=$("#new-rule"), text=inp.value.trim(); if(!text) return;
+  const r={id:uid(),text,order:rules.length};
+  rules.push(r); await put("rules",r); inp.value=""; renderRules(); toast("Rule added");
+});
+$("#rules-list").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-rule-edit]"), dl=e.target.closest("[data-rule-del]");
+  if(ed){ const r=rules.find(x=>x.id===ed.dataset.ruleEdit);
+    const text=prompt("Edit rule",r.text); if(text===null||!text.trim()) return;
+    r.text=text.trim(); await put("rules",r); renderRules(); }
+  if(dl){ if(!confirm("Delete this rule? Past trades keep their old checks.")) return;
+    rules=rules.filter(x=>x.id!==dl.dataset.ruleDel);
+    await del("rules",dl.dataset.ruleDel); renderRules(); }
+});
+</script>
+<script>
+"use strict";
+/* ---------- Trade form ---------- */
+function allEmotions(){
+  const seen=new Map();
+  for(const e of [...EMOTIONS,...customEmotions,...formEmotions])
+    if(!seen.has(e.toLowerCase())) seen.set(e.toLowerCase(),e);
+  return [...seen.values()];
+}
+function renderEmotionChips(){
+  $("#emotion-chips").innerHTML=allEmotions().map(e=>{
+    const custom=customEmotions.some(c=>c.toLowerCase()===e.toLowerCase());
+    return `<button type="button" class="chip ${formEmotions.has(e)?"on":""}" data-emo="${esc(e)}">${esc(e)}${custom?`<span class="x" data-emo-del="${esc(e)}" title="Remove from list">✕</span>`:""}</button>`;
+  }).join("");
+}
+$("#emotion-chips").addEventListener("click",e=>{
+  const delBtn=e.target.closest("[data-emo-del]");
+  if(delBtn){
+    const name=delBtn.dataset.emoDel;
+    customEmotions=customEmotions.filter(c=>c.toLowerCase()!==name.toLowerCase());
+    saveCustomEmotions(); renderEmotionChips();
+    toast(`"${name}" removed from your emotion list`);
+    return;
+  }
+  const b=e.target.closest("[data-emo]"); if(!b) return;
+  formEmotions.has(b.dataset.emo)?formEmotions.delete(b.dataset.emo):formEmotions.add(b.dataset.emo);
+  renderEmotionChips();
+});
+function addCustomEmotion(){
+  const inp=$("#custom-emotion");
+  const name=inp.value.trim().replace(/\s+/g," ");
+  if(!name) return;
+  const existing=allEmotions().find(e=>e.toLowerCase()===name.toLowerCase());
+  if(existing){ formEmotions.add(existing); toast(`"${existing}" is already in the list, so it is selected`); }
+  else{
+    customEmotions.push(name); saveCustomEmotions();
+    formEmotions.add(name); toast(`Emotion "${name}" added`);
+  }
+  inp.value=""; renderEmotionChips();
+}
+$("#add-emotion").addEventListener("click",addCustomEmotion);
+$("#custom-emotion").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ e.preventDefault(); addCustomEmotion(); }
+});
+$("#intensity").addEventListener("input",e=>$("#intensity-val").textContent=e.target.value);
+function renderFormRules(){
+  $("#form-rules").innerHTML=rules.length?rules.map(r=>{
+    const v=formRuleChecks[r.id]||"";
+    return `<div class="rule-row"><span class="txt">${esc(r.text)}</span>
+      <span class="seg">
+        <button type="button" data-rule="${r.id}" data-val="followed" class="${v==="followed"?"on-f":""}">Followed</button>
+        <button type="button" data-rule="${r.id}" data-val="broke" class="${v==="broke"?"on-b":""}">Broke</button>
+      </span></div>`;
+  }).join(""):`<p class="muted">No rules defined yet. Add some in the Rules tab.</p>`;
+}
+$("#form-rules").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rule]"); if(!b) return;
+  const id=b.dataset.rule;
+  formRuleChecks[id]=formRuleChecks[id]===b.dataset.val?"":b.dataset.val;
+  renderFormRules();
+});
+
+/* SOL/USD equivalents in the form */
+function formRate(name){
+  const v=parseFloat($("#trade-form").elements[name].value);
+  return v>0&&isFinite(v)?v:null;
+}
+function updateEquivs(){
+  const f=$("#trade-form"); if(!f) return;
+  const cur=f.elements.currency.value;
+  const isSol=cur==="SOL";
+  $("#rate-entry-block").style.display=isSol?"block":"none";
+  $("#rate-exit-block").style.display=isSol?"block":"none";
+  const amtIn=parseFloat(f.elements.amountIn.value);
+  const amtOut=parseFloat(f.elements.amountOut.value);
+  const rIn=formRate("rateEntry")??(solPrice?solPrice.rate:null);
+  const rOut=formRate("rateExit")??(solPrice?solPrice.rate:null);
+  $("#equiv-in").textContent=isSol&&amtIn>0&&rIn?`≈ ${fmtUsd(amtIn*rIn)} at ${fmtUsd(rIn)}/SOL`:"";
+  $("#equiv-out").textContent=isSol&&amtOut>0&&rOut?`≈ ${fmtUsd(amtOut*rOut)} at ${fmtUsd(rOut)}/SOL`:"";
+  const hint=$("#rate-entry-hint");
+  if(isSol&&!formRate("rateEntry")&&!solPrice)
+    hint.textContent="Live SOL price unavailable right now. Type the SOL/USD price yourself and it will be saved with the trade.";
+  else hint.textContent="Locked in when you save, so the USD value never floats later. Edit it if you entered at a different price.";
+}
+["amountIn","amountOut","rateEntry","rateExit"].forEach(n=>{
+  $("#trade-form").elements[n].addEventListener("input",updateEquivs);
+});
+$("#trade-form").elements.currency.addEventListener("change",()=>{
+  const f=$("#trade-form");
+  if(f.elements.currency.value==="SOL"&&solPrice){
+    if(!f.elements.rateEntry.value) f.elements.rateEntry.value=solPrice.rate;
+    if(!f.elements.rateExit.value) f.elements.rateExit.value=solPrice.rate;
+  }
+  updateEquivs();
+});
+$("#rate-entry-live").addEventListener("click",async()=>{
+  await fetchSolPrice();
+  if(solPrice){ $("#trade-form").elements.rateEntry.value=solPrice.rate; updateEquivs(); }
+  else toast("Live SOL price unavailable. Enter it manually");
+});
+$("#rate-exit-live").addEventListener("click",async()=>{
+  await fetchSolPrice();
+  if(solPrice){ $("#trade-form").elements.rateExit.value=solPrice.rate; updateEquivs(); }
+  else toast("Live SOL price unavailable. Enter it manually");
+});
+
+
+/* "Other" specify fields: reveal a text input, save the specified value. */
+const OTHER_FIELDS=[["chain","chainOther","chain-other-wrap"],
+  ["currency","currencyOther","currency-other-wrap"],
+  ["source","sourceOther","source-other-wrap"]];
+function syncOtherFields(){
+  const f=$("#trade-form");
+  for(const [sel,inp,wrap] of OTHER_FIELDS){
+    const isOther=f.elements[sel].value==="Other";
+    document.getElementById(wrap).hidden=!isOther;
+    if(!isOther) f.elements[inp].value="";
+  }
+}
+function setSelectOrOther(selName,inpName,value){
+  const f=$("#trade-form"), sel=f.elements[selName];
+  const opts=[...sel.options].map(o=>o.value||o.text);
+  if(value&&opts.includes(value)){ sel.value=value; f.elements[inpName].value=""; }
+  else if(value){ sel.value="Other"; f.elements[inpName].value=value; }
+  else { sel.selectedIndex=0; f.elements[inpName].value=""; }
+}
+function resolveOther(selName,inpName){
+  const f=$("#trade-form");
+  if(f.elements[selName].value!=="Other") return f.elements[selName].value.trim();
+  return f.elements[inpName].value.trim();
+}
+for(const [sel] of OTHER_FIELDS)
+  $("#trade-form").elements[sel].addEventListener("change",syncOtherFields);
+
+function localDT(d){ const p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+function openForm(t,focusExit){
+  editingId=t?t.id:null;
+  formEmotions=new Set(t?.emotions||[]);
+  formRuleChecks={...(t?.ruleChecks||{})};
+  pendingNotes=[]; removedNoteIds=[];
+  const f=$("#trade-form"); f.reset();
+  $("#form-title").textContent=t?(focusExit?"Close trade":"Edit trade"):"Log a trade";
+  $("#delete-btn").style.display=t?"block":"none";
+  $("#record-status").textContent="";
+  $("#custom-emotion").value="";
+  if(t){
+    for(const k of ["coin","amountIn","entryMcap","entryPrice","narrative",
+      "entryReason","exitMcap","exitPrice","exitReason","notes"])
+      if(f.elements[k]) f.elements[k].value=t[k]??"";
+    setSelectOrOther("chain","chainOther",t.chain||"Solana");
+    setSelectOrOther("currency","currencyOther",t.currency||"SOL");
+    setSelectOrOther("source","sourceOther",t.source||"");
+    f.elements.amountOut.value=t.amountOut??"";
+    f.elements.entryAt.value=t.entryAt?localDT(new Date(t.entryAt)):"";
+    f.elements.exitAt.value=t.exitAt?localDT(new Date(t.exitAt)):(focusExit?localDT(new Date()):"");
+    f.elements.intensity.value=t.intensity??5;
+    /* Prefill with the trade's own saved rate; fall back to live for older trades. */
+    f.elements.rateEntry.value=t.solUsdRateEntry??(solPrice?solPrice.rate:"");
+    f.elements.rateExit.value=t.solUsdRateExit??(solPrice?solPrice.rate:"");
+  }else{
+    f.elements.entryAt.value=localDT(new Date());
+    f.elements.intensity.value=5;
+    f.elements.rateEntry.value=solPrice?solPrice.rate:"";
+    f.elements.rateExit.value=solPrice?solPrice.rate:"";
+  }
+  $("#intensity-val").textContent=f.elements.intensity.value;
+  syncOtherFields();
+  renderEmotionChips(); renderFormRules(); renderFormNotes(); updateEquivs();
+  formBaseline=formSnapshot();
+  fetchSolPrice();
+  $("#trade-modal").classList.add("open");
+  $("#trade-modal").scrollTop=0;
+  if(focusExit) setTimeout(()=>$("#exit-heading").scrollIntoView({behavior:"smooth"}),60);
+}
+function formSnapshot(){
+  const f=$("#trade-form"), vals={};
+  for(const el of f.elements) if(el.name) vals[el.name]=el.value;
+  return JSON.stringify({vals,emotions:[...formEmotions].sort(),
+    rules:formRuleChecks,pending:pendingNotes.length,removed:removedNoteIds});
+}
+function closeForm(){ stopRecording(true); $("#trade-modal").classList.remove("open"); }
+function requestCloseForm(){
+  if(formBaseline!==null&&formSnapshot()!==formBaseline&&
+     !confirm("Discard unsaved changes to this trade?")) return;
+  closeForm();
+}
+$("#new-trade-btn").addEventListener("click",()=>openForm(null));
+$("#cancel-btn").addEventListener("click",requestCloseForm);
+$("#form-close-btn").addEventListener("click",requestCloseForm);
+$("#delete-btn").addEventListener("click",async()=>{
+  if(!editingId||!confirm("Delete this trade and its voice notes?")) return;
+  for(const n of voiceNotes.filter(n=>n.tradeId===editingId)) await del("voiceNotes",n.id);
+  await del("trades",editingId);
+  closeForm(); await loadAll(); toast("Trade deleted");
+});
+$("#trade-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target, v=k=>f.elements[k].value.trim();
+  const amountIn=Number(v("amountIn"));
+  if(!v("coin")){ toast("Give the coin a name first"); return; }
+  if(!(amountIn>0)){ toast("Amount spent must be more than 0"); return; }
+  const chain=resolveOther("chain","chainOther");
+  const source=resolveOther("source","sourceOther");
+  let currency=resolveOther("currency","currencyOther");
+  if(f.elements.chain.value==="Other"&&!chain){ toast("Tell us which chain"); f.elements.chainOther.focus(); return; }
+  if(f.elements.source.value==="Other"&&!source){ toast("Tell us where you found it"); f.elements.sourceOther.focus(); return; }
+  if(f.elements.currency.value==="Other"&&!currency){ toast("Tell us which currency"); f.elements.currencyOther.focus(); return; }
+  currency=currency.toUpperCase();
+  const amountOut=v("amountOut")===""?null:Number(v("amountOut"));
+  /* Snapshot the SOL/USD rates exactly as they stand at save time. */
+  const rateEntry=currency==="SOL"?formRate("rateEntry"):null;
+  const rateExit=currency==="SOL"&&amountOut!==null?formRate("rateExit"):null;
+  const t={
+    id:editingId||uid(),
+    coin:v("coin"), chain,
+    entryAt:f.elements.entryAt.value?new Date(f.elements.entryAt.value).toISOString():new Date().toISOString(),
+    amountIn, currency,
+    solUsdRateEntry:rateEntry,
+    usdIn:currency==="USD"?amountIn:(rateEntry?amountIn*rateEntry:null),
+    entryMcap:v("entryMcap"), entryPrice:v("entryPrice"),
+    narrative:v("narrative"), source, entryReason:v("entryReason"),
+    emotions:[...formEmotions], intensity:Number(f.elements.intensity.value),
+    exitAt:f.elements.exitAt.value?new Date(f.elements.exitAt.value).toISOString()
+           :(amountOut!==null?new Date().toISOString():null),
+    amountOut,
+    solUsdRateExit:rateExit,
+    usdOut:amountOut===null?null:(currency==="USD"?amountOut:(rateExit?amountOut*rateExit:null)),
+    exitMcap:v("exitMcap"), exitPrice:v("exitPrice"),
+    exitReason:v("exitReason"), notes:v("notes"),
+    ruleChecks:{...formRuleChecks},
+    createdAt:(trades.find(x=>x.id===editingId)?.createdAt)||new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+  await put("trades",t);
+  for(const n of pendingNotes) await put("voiceNotes",{...n,tradeId:t.id});
+  for(const id of removedNoteIds) await del("voiceNotes",id);
+  closeForm(); await loadAll();
+  toast(currency==="SOL"&&!rateEntry?"Trade saved. No SOL/USD rate recorded"
+        :editingId?"Trade updated":"Trade logged");
+});
+
+/* ---------- Voice notes ---------- */
+let recorder=null, recChunks=[], recStream=null, recTimer=null, recStart=0;
+function renderFormNotes(){
+  const existing=editingId?voiceNotes.filter(n=>n.tradeId===editingId&&!removedNoteIds.includes(n.id)):[];
+  const all=[...existing.map(n=>({key:"old:"+n.id,blob:n.blob,createdAt:n.createdAt})),
+             ...pendingNotes.map((n,i)=>({key:"new:"+i,blob:n.blob,createdAt:n.createdAt}))];
+  $("#note-list").innerHTML=all.map(n=>`
+    <div class="note-item"><div class="meta"><span>Voice note · ${new Date(n.createdAt).toLocaleString()}</span>
+    <button type="button" class="btn text" data-note-del="${n.key}">Delete</button></div>
+    <audio controls preload="metadata" src="${URL.createObjectURL(n.blob)}"></audio></div>`).join("");
+}
+$("#note-list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-note-del]"); if(!b) return;
+  const [kind,key]=b.dataset.noteDel.split(":");
+  if(kind==="old") removedNoteIds.push(key); else pendingNotes.splice(Number(key),1);
+  renderFormNotes();
+});
+function stopRecording(discard){
+  if(recorder&&recorder.state!=="inactive"){ recorder._discard=!!discard; recorder.stop(); }
+  if(recStream){ recStream.getTracks().forEach(tr=>tr.stop()); recStream=null; }
+  clearInterval(recTimer);
+  $("#record-btn").innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/></svg>Record voice note";
+}
+$("#record-btn").addEventListener("click",async()=>{
+  if(recorder&&recorder.state==="recording"){ stopRecording(false); return; }
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
+    $("#record-status").textContent="Recording isn't supported in this browser. Use Upload audio instead.";
+    return;
+  }
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(err){
+    $("#record-status").textContent="Microphone permission was denied. Allow mic access in your browser settings, or use Upload audio instead.";
+    return;
+  }
+  recChunks=[];
+  recorder=new MediaRecorder(recStream);
+  recorder.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
+  recorder.onstop=()=>{
+    if(recStream){ recStream.getTracks().forEach(tr=>tr.stop()); recStream=null; }
+    clearInterval(recTimer);
+    $("#record-btn").innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/></svg>Record voice note";
+    if(recorder._discard){ $("#record-status").textContent=""; return; }
+    const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+    if(blob.size){
+      pendingNotes.push({id:uid(),blob,mime:blob.type,createdAt:new Date().toISOString()});
+      renderFormNotes();
+      $("#record-status").textContent="Voice note added. It saves with the trade.";
+    }
+  };
+  recorder.start();
+  recStart=Date.now();
+  $("#record-btn").innerHTML='<span class="rec-dot"></span>Stop recording';
+  const tick=()=>{ const s=Math.floor((Date.now()-recStart)/1000);
+    $("#record-status").textContent=`Recording… ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+  tick(); recTimer=setInterval(tick,500);
+});
+$("#upload-btn").addEventListener("click",()=>$("#audio-file").click());
+$("#audio-file").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file) return;
+  pendingNotes.push({id:uid(),blob:file,mime:file.type||"audio/mpeg",createdAt:new Date().toISOString()});
+  renderFormNotes(); toast("Audio added. It saves with the trade");
+  e.target.value="";
+});
+
+/* ---------- Backup export / import ---------- */
+function blobToBase64(blob){ return new Promise((res,rej)=>{
+  const r=new FileReader();
+  r.onload=()=>res(String(r.result).split(",")[1]||"");
+  r.onerror=()=>rej(r.error); r.readAsDataURL(blob); }); }
+function base64ToBlob(b64,mime){
+  const bin=atob(b64), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:mime||"audio/webm"});
+}
+$("#export-btn").addEventListener("click",async()=>{
+  try{
+    const notes=[];
+    for(const n of voiceNotes)
+      notes.push({id:n.id,tradeId:n.tradeId,mime:n.mime||n.blob.type,createdAt:n.createdAt,data:await blobToBase64(n.blob)});
+    const payload={app:"meme-journal",version:2,exportedAt:new Date().toISOString(),
+      trades,rules,voiceNotes:notes,customEmotions};
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="meme-journal-backup-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    $("#backup-status").textContent=`Exported ${trades.length} trades and ${notes.length} voice notes. Keep that file somewhere safe.`;
+  }catch(err){ $("#backup-status").textContent="Export failed: "+err.message; }
+});
+$("#import-btn").addEventListener("click",()=>$("#import-file").click());
+$("#import-file").addEventListener("change",async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.app!=="meme-journal"||!Array.isArray(data.trades)) throw new Error("That doesn't look like a Meme Journal backup.");
+    if(!confirm(`Import ${data.trades.length} trades? This replaces everything currently in the journal on this device.`)) return;
+    await clearStore("trades"); await clearStore("rules"); await clearStore("voiceNotes");
+    for(const t of data.trades) await put("trades",t);
+    for(const r of (data.rules||[])) await put("rules",r);
+    for(const n of (data.voiceNotes||[]))
+      await put("voiceNotes",{id:n.id,tradeId:n.tradeId,mime:n.mime,createdAt:n.createdAt,blob:base64ToBlob(n.data,n.mime)});
+    if(Array.isArray(data.customEmotions)){
+      customEmotions=data.customEmotions.filter(x=>typeof x==="string"&&x.trim());
+      saveCustomEmotions();
+    }
+    await loadAll();
+    $("#backup-status").textContent=`Imported ${data.trades.length} trades and ${(data.voiceNotes||[]).length} voice notes.`;
+    toast("Backup imported");
+  }catch(err){ $("#backup-status").textContent="Import failed: "+err.message; }
+  e.target.value="";
+});
+$("#wipe-btn").addEventListener("click",async()=>{
+  if(!confirm("Delete ALL trades, rules, voice notes and custom emotions on this device? Export a backup first if you might want them back.")) return;
+  await clearStore("trades"); await clearStore("rules"); await clearStore("voiceNotes");
+  try{ await clearStore("settings"); }catch(e){}
+  customEmotions=[]; try{ localStorage.removeItem(CUSTOM_KEY); }catch(e){}
+  await loadAll(); toast("Journal wiped on this device");
+});
+
+/* ---------- Theme (light / dark) ---------- */
+const THEME_KEY="meme-journal-theme";
+function applyTheme(t,persist){
+  document.documentElement.dataset.theme=t;
+  const m=document.getElementById("theme-color");
+  if(m) m.setAttribute("content", t==="dark" ? "#000000" : "#f2f2f7");
+  const btn=$("#theme-toggle");
+  if(btn){
+    btn.setAttribute("aria-label", t==="dark" ? "Switch to light mode" : "Switch to dark mode");
+    btn.title = t==="dark" ? "Light mode" : "Dark mode";
+  }
+  if(persist){ try{ localStorage.setItem(THEME_KEY,t); }catch(e){} }
+}
+applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light",false);
+$("#theme-toggle").addEventListener("click",()=>{
+  applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+});
+if(window.matchMedia){
+  const mq=window.matchMedia("(prefers-color-scheme: dark)");
+  const onSys=()=>{ let saved=null;
+    try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
+    if(saved!=="dark"&&saved!=="light") applyTheme(mq.matches?"dark":"light",false); };
+  if(mq.addEventListener) mq.addEventListener("change",onSys);
+  else if(mq.addListener) mq.addListener(onSys);
+}
+
+/* ---------- Boot ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+renderPrices();
+fetchPrices();
+setInterval(fetchPrices,60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) fetchPrices(); });
+loadAll().catch(err=>toast("Could not open local storage: "+err.message));
+</script>
+</body>
+</html>
